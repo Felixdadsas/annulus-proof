@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b0f">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>年轮 · Annulus Proof</title>
+<style>
+html{background:#090b0f}
+body{margin:auto;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;max-width:1740px}
+button{cursor:pointer}
+@media(min-width:851px){body #annulus-nocturne .ap-field{height:clamp(450px,calc(100svh - clamp(105px,10vw,155px)),70cqw)}}
+</style>
+</head>
+<body>
+<style>
+#annulus-nocturne {
+  --ink:#090b0f;--snow:#eff3fa;--ash:#b1bac8;--fine:#424957;
+  --serifs:"Iowan Old Style","Baskerville","Times New Roman","Songti SC",serif;
+  --figures:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  container:annulus / inline-size;position:relative;isolation:isolate;overflow:hidden;
+  color-scheme:dark;background:var(--ink);color:var(--snow);width:100%;margin:0;
+  font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;text-align:left;
+}
+#annulus-nocturne * {box-sizing:border-box}
+#annulus-nocturne [hidden] {display:none!important}
+#annulus-nocturne :is(h1,p,figure,dl,dt,dd,section,footer){margin:0;padding:0}
+#annulus-nocturne .ap-field {--gap:clamp(24px,4.3cqw,88px);position:relative;height:clamp(368px,51.7cqw,880px);overflow:hidden;background:var(--ink)}
+#annulus-nocturne canvas {position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#annulus-nocturne .ap-type {position:absolute;inset:var(--gap);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;user-select:none}
+#annulus-nocturne .ap-display {font:400 clamp(52px,7.32cqw,116px)/.93 var(--serifs);letter-spacing:-.058em;margin-left:-.035em;color:var(--snow);text-wrap:nowrap}
+#annulus-nocturne .ap-name {display:block;font-size:clamp(15px,1.45cqw,20px);font-weight:400;letter-spacing:.18em;line-height:1.4;color:#dce1eb;margin-top:clamp(14px,1.85cqw,32px)}
+#annulus-nocturne .ap-byline {width:clamp(234px,23cqw,360px);border-top:1px solid #535a66;padding-top:12px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap;font-size:clamp(14px,1.2cqw,17px);color:#d8dee6}
+#annulus-nocturne .ap-author {font:400 clamp(13px,1.11cqw,16px)/1.4 var(--figures);letter-spacing:-.036em;color:var(--ash)}
+#annulus-nocturne .ap-bar {position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(22px,3.9cqw,76px);margin:0 4.3cqw;padding:clamp(16px,2cqw,34px) 0 clamp(22px,2.55cqw,44px);border-top:1px solid #363c46;font-variant-numeric:tabular-nums}
+#annulus-nocturne .ap-date {display:flex;flex-direction:column;gap:5px;align-self:center}
+#annulus-nocturne .ap-date time {color:#f0f3fa;font:400 clamp(23px,2.52cqw,42px)/1.1 var(--serifs);letter-spacing:-.037em;font-variant-numeric:lining-nums tabular-nums}
+#annulus-nocturne .ap-count {font:400 13px/1.4 var(--figures);color:var(--ash);letter-spacing:.035em}
+#annulus-nocturne .ap-scale {position:relative;min-width:0}
+#annulus-nocturne .ap-slots {display:flex;justify-content:space-between;align-items:center;margin:0 9px;height:44px;pointer-events:none}
+#annulus-nocturne .ap-slots i {height:10px;background:#59616e;width:1px;flex:none}
+#annulus-nocturne .ap-slots i.ap-past {background:#99a5b8}
+#annulus-nocturne .ap-slots i:nth-child(7n+1) {height:17px}
+#annulus-nocturne .ap-slots i:is(:first-child,:last-child,.ap-month) {height:22px;background:#b3bcca}
+#annulus-nocturne .ap-slots i:only-child {margin:auto}
+#annulus-nocturne .ap-slots i.ap-active {background:#f3f7ff;box-shadow:0 0 8px #92bdff99;transform:scaleX(2);height:30px}
+#annulus-nocturne .ap-range {appearance:none;-webkit-appearance:none;display:block;position:absolute;inset:0 0 auto 0;width:100%;min-width:0;height:44px;border:0;border-radius:0;margin:0;padding:0;background:transparent;cursor:ew-resize;touch-action:pan-y;accent-color:#eff6ff}
+#annulus-nocturne .ap-range::-webkit-slider-runnable-track {background:transparent;height:44px;border:0}
+#annulus-nocturne .ap-range::-moz-range-track {background:transparent;height:44px;border:0}
+#annulus-nocturne .ap-range::-webkit-slider-thumb {-webkit-appearance:none;appearance:none;background:transparent;border:0;box-shadow:none;width:19px;height:44px;margin:0}
+#annulus-nocturne .ap-range::-moz-range-thumb {background:transparent;border:0;box-shadow:none;width:19px;height:44px}
+#annulus-nocturne .ap-labels {display:flex;justify-content:space-between;position:relative;color:#a8b1c0;font:400 13px/1.4 var(--figures);letter-spacing:-.01em;margin:0 1px;user-select:none}
+#annulus-nocturne .ap-labels span:nth-child(2) {position:absolute;transform:translateX(-50%)}
+#annulus-nocturne .ap-labels span:only-child {margin:auto}
+#annulus-nocturne .ap-date {position:relative;gap:0}
+#annulus-nocturne .ap-meta {display:flex;align-items:center;justify-content:space-between;gap:11px;min-height:26px}
+#annulus-nocturne .ap-archive {display:flex;align-items:center;position:relative;font-size:14px;color:#c8d2df;line-height:1.35;padding-right:15px;white-space:nowrap;height:26px}
+#annulus-nocturne .ap-archive::after {content:"";position:absolute;right:2px;width:5px;height:5px;border-bottom:1px solid currentColor;border-right:1px solid currentColor;transform:translateY(-1px) rotate(45deg)}
+#annulus-nocturne .ap-archive select {position:absolute;inset:-8px -4px;width:calc(100% + 8px);height:44px;opacity:0;appearance:none;font-size:16px;z-index:2;cursor:pointer}
+#annulus-nocturne .ap-archive:focus-within {outline:1px solid #bcd9fe;outline-offset:3px}
+#annulus-nocturne .ap-archive:hover {color:#fff}
+#annulus-nocturne .ap-scale:has(input:disabled) {opacity:.86}
+#annulus-nocturne button:disabled {cursor:default;opacity:.5}
+#annulus-nocturne .ap-onfile {position:absolute;right:var(--gap);top:calc(var(--gap) - 8px);font-size:13px;font-weight:400;color:#bdc7d4;line-height:1.4;background:#090b0fd5;padding:0 5px;text-decoration:none;gap:8px;white-space:nowrap}
+#annulus-nocturne .ap-onfile::after {content:"重试";text-decoration:underline;text-underline-offset:4px}
+#annulus-nocturne .ap-onfile:disabled::after {content:""}
+#annulus-nocturne button {margin:0;padding:0;background:none;border:none;border-radius:0;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--snow);font-family:inherit;font-size:clamp(15px,1.35cqw,18px);font-weight:400;line-height:1.4;white-space:nowrap;text-decoration:underline;text-decoration-color:#818a98;text-decoration-thickness:1px;text-underline-offset:.42em;touch-action:manipulation}
+#annulus-nocturne button:hover {color:#fff;text-decoration-color:#fff}
+#annulus-nocturne .ap-actions {display:flex;align-items:center;gap:clamp(17px,2.3cqw,46px)}
+#annulus-nocturne .ap-play {color:#cbd2dd;text-decoration:none;gap:10px}
+#annulus-nocturne .ap-play:hover {color:white}
+#annulus-nocturne .ap-notes {position:absolute;inset:0 auto 0 0;width:min(58%,750px);padding:var(--gap) 8% var(--gap) var(--gap);background:linear-gradient(90deg,#090b0f 0%,#090b0ffb 78%,#090b0f00);display:flex;flex-direction:column;justify-content:center;gap:clamp(13px,1.8cqw,34px);pointer-events:auto}
+#annulus-nocturne .ap-note-head {display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#annulus-nocturne .ap-note-date {font:400 clamp(32px,4.16cqw,68px)/1.1 var(--serifs);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#annulus-nocturne .ap-result {font-size:clamp(15px,1.4cqw,22px);color:#dbe8ff}
+#annulus-nocturne .ap-mismatch {color:#ffc495}
+#annulus-nocturne .ap-pair {display:grid;gap:clamp(10px,1.5cqw,30px);border-top:1px solid var(--fine);padding-top:clamp(14px,1.8cqw,32px)}
+#annulus-nocturne .ap-pair dt {color:var(--ash);font-size:14px;margin-bottom:4px}
+#annulus-nocturne .ap-pair dd {display:block;max-width:100%;font:400 clamp(13px,1.3cqw,19px)/1.48 var(--figures);font-variant-numeric:tabular-nums;color:#eef3fa;letter-spacing:.01em;word-break:break-all}
+#annulus-nocturne .ap-pair dd span {display:inline-block;max-width:100%}
+#annulus-nocturne .ap-end {display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;justify-content:space-between}
+#annulus-nocturne .ap-end p {flex:1 0 100%;color:var(--ash);font-size:14px;line-height:1.65;max-width:100%}
+#annulus-nocturne .ap-end button {font-size:15px}
+#annulus-nocturne .ap-end button:last-child {color:var(--ash);text-decoration:none}
+#annulus-nocturne .ap-end button:last-child:hover {color:white}
+@container annulus (max-width:850px) {
+  #annulus-nocturne .ap-notes {width:62%;padding-right:9%;gap:12px}
+  #annulus-nocturne .ap-field {min-height:392px}
+  #annulus-nocturne .ap-end p {font-size:13px}
+  #annulus-nocturne .ap-byline {width:212px}
+  #annulus-nocturne .ap-bar {gap:2.8cqw}
+  #annulus-nocturne .ap-actions {gap:1.9cqw}
+}
+@container annulus (max-width:620px) {
+  #annulus-nocturne .ap-field {--gap:6.1cqw;height:clamp(412px,113cqw,528px)}
+  #annulus-nocturne .ap-display {font-size:clamp(44px,12.7cqw,67px)}
+  #annulus-nocturne .ap-name {margin-top:13px;font-size:14px}
+  #annulus-nocturne .ap-byline {width:100%;font-size:14px;padding-top:10px}
+  #annulus-nocturne .ap-bar {margin:0 6.1cqw;grid-template-columns:1fr auto;gap:14px 10px;padding:10px 0 20px}
+  #annulus-nocturne .ap-scale {grid-column:1/-1;grid-row:1}
+  #annulus-nocturne .ap-actions {gap:clamp(10px,4cqw,26px)}
+  #annulus-nocturne .ap-labels {font-size:12px}
+  #annulus-nocturne .ap-date {gap:3px}
+  #annulus-nocturne .ap-date time {font-size:clamp(22px,5.8cqw,32px)}
+  #annulus-nocturne .ap-count {font-size:12px}
+  #annulus-nocturne .ap-notes {width:100%;padding:var(--gap);background:#090b0ff2;gap:clamp(14px,4.8cqw,25px)}
+  #annulus-nocturne .ap-pair {gap:16px;padding-top:16px}
+  #annulus-nocturne .ap-note-date {font-size:clamp(32px,9cqw,50px)}
+  #annulus-nocturne .ap-pair dd {font-size:clamp(13px,3.6cqw,16px)}
+  #annulus-nocturne .ap-end p {font-size:14px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #annulus-nocturne .ap-notes:not([hidden]),#annulus-nocturne .ap-type:not([hidden]) {animation:ap-reveal .24s ease-out both}
+  @keyframes ap-reveal {from {opacity:.1;transform:translateX(-4px)}to {opacity:1;transform:translateX(0)}}
+}
+</style>
+<div id="annulus-nocturne" lang="zh-CN" role="region" aria-label="年轮">
+  <figure class="ap-field">
+    <canvas role="img" aria-label="年轮，每一圈对应一天。">年轮的每一圈都对应下方的一个日期。</canvas>
+    <div class="ap-type">
+      <div><h1 class="ap-display">Annulus<br>Proof</h1><span class="ap-name">年轮</span></div>
+      <div class="ap-byline"><span>一圈代表一天的记录</span><span class="ap-author">tiger taro</span></div>
+    </div>
+    <button type="button" class="ap-onfile" hidden>离线存档</button>
+    <section class="ap-notes" id="ap-inspector" aria-label="当日记录" hidden>
+      <div class="ap-note-head">
+        <time class="ap-note-date">12.09</time>
+        <span class="ap-result" role="status" aria-live="polite"></span>
+      </div>
+      <dl class="ap-pair">
+        <div><dt>记录中的摘要</dt><dd class="ap-original"></dd></div>
+        <div><dt class="ap-method">本地计算的摘要</dt><dd class="ap-recalculated"></dd></div>
+      </dl>
+      <div class="ap-end">
+        <p>用前日摘要、当日根值和日期重新计算。<br>改动只影响副本，原始记录保持不变。</p>
+        <button type="button" class="ap-change cursor-interaction">改动副本中的一位</button>
+        <button type="button" class="ap-return cursor-interaction">返回年轮</button>
+      </div>
+    </section>
+  </figure>
+  <footer class="ap-bar">
+    <div class="ap-date"><time aria-live="polite"></time><div class="ap-meta"><span class="ap-count"></span><label class="ap-archive">归档<select aria-label="按年份和月份回看记录"></select></label></div></div>
+    <div class="ap-scale">
+      <div aria-hidden="true" class="ap-slots"></div>
+      <input type="range" class="ap-range" aria-label="逐日选择记录" min="0" step="1">
+      <div class="ap-labels" aria-hidden="true"></div>
+    </div>
+    <div class="ap-actions">
+      <button type="button" class="ap-play cursor-interaction">播放</button>
+      <button type="button" class="ap-view cursor-interaction" aria-expanded="false" aria-controls="ap-inspector">核对记录</button>
+    </div>
+  </footer>
+</div>
+<script>
+(()=>{
+'use strict';
+const parent=document.getElementById('annulus-nocturne');
+const get=s=>parent.querySelector(s);
+const baseline=[{"date":"2026-11-01","prev":"0000000000000000000000000000000000000000000000000000000000000000","day_root":"5ec6c65e5a1851a0764a32b18637b5639b82380faaac2193eeef8d44a0800a24","day_hash":"f2c79d0cfa3a89921b1743ba2456fbc0dd2314df80a41376da020fadea49b768","changed":"91fce293cb5d5bf043d3e057e8ed76ca2807efce14ae7f4bf91d10ca11710252"},{"date":"2026-11-02","prev":"f2c79d0cfa3a89921b1743ba2456fbc0dd2314df80a41376da020fadea49b768","day_root":"ac6ab8f2c58935b647ea78e207fc9555538d6535ea9c61ce2db2253ab7c71c95","day_hash":"352fa3cf38bc6fbdd481c9774e54cf5ba4529ab6b01c40d6f17a9432736c3e3b","changed":"0e3a24c6cfd3d2fe120a507702b056840b28eae004967b2c17c84068d8af9ef5"},{"date":"2026-11-03","prev":"352fa3cf38bc6fbdd481c9774e54cf5ba4529ab6b01c40d6f17a9432736c3e3b","day_root":"a99a5a8cc6ace756d0a50330e6d748fb668f7110d49c3c55197e675b590f52db","day_hash":"3f6f8efec83c2cec6c077265bfa85eb12c58c592416e6d4e18c30bb5887e1d4f","changed":"82267adc0b3ae0cf17c205cb416d6b1d42a000ec98968e7cda764724ff1c2d60"},{"date":"2026-11-04","prev":"3f6f8efec83c2cec6c077265bfa85eb12c58c592416e6d4e18c30bb5887e1d4f","day_root":"086e7089fed4701a35c7a101c71260c026ac989d6fc627ead9b6033e18f92903","day_hash":"7c5e4d8853b320e91a7753e5cec76b29ee68154d52c3cdd08b88711503386a3a","changed":"903266cbf2db18e2eca094bf0171b59e8dea847888fc89f7fa6117110b7b05af"},{"date":"2026-11-05","prev":"7c5e4d8853b320e91a7753e5cec76b29ee68154d52c3cdd08b88711503386a3a","day_root":"941af958fa530f21fe1904ac56fe61c6fffd44f3cdaab296aa5ed0779f1527b0","day_hash":"d6b5ca68d7ea9fc695d87c5695e49658584bb1f3f249c0616aeec3006db9f5eb","changed":"ec66981c7387876d03a5af683eb2750055b75893b51518f829f6377cc04a27d2"},{"date":"2026-11-06","prev":"d6b5ca68d7ea9fc695d87c5695e49658584bb1f3f249c0616aeec3006db9f5eb","day_root":"08cb9482bfe07b8476bc6162cfc4752d3efe5b88a018672eb79d322e1fcf8849","day_hash":"159f0b85f91c666911cb78f3fb4c075a11db2b7425f1d969bc66af82bfb1fdcd","changed":"4b8ae986d64ae78bf544a23551f3f76283f315246b1fd34be628dd0693504ab1"},{"date":"2026-11-07","prev":"159f0b85f91c666911cb78f3fb4c075a11db2b7425f1d969bc66af82bfb1fdcd","day_root":"e9cca4c07dfe2b82f147724f2a4b6da6b5aacc3e70b5b5da70114de4d57e87f8","day_hash":"fd4774a41019a0f23f534480c09bf4e77c9fd57e6b1f4b901a197b9a76acb578","changed":"fdab19fc089d41c2ea6a09107112bfb0ed9e2563cb56378fad8778899d1795d9"},{"date":"2026-11-08","prev":"fd4774a41019a0f23f534480c09bf4e77c9fd57e6b1f4b901a197b9a76acb578","day_root":"fc9148e46229d5e684f116f34ecc87161c69ce909fe5c3ee6b0092774d6fbc1a","day_hash":"6253052fb35790a05d2f6346f4c399c9119f840d035382eb5715d1c5ed5e71e7","changed":"bc7e85fe74fc9ace06293453c5550bffa9dd7458c027d12e8d1bd3ffa926a71c"},{"date":"2026-11-09","prev":"6253052fb35790a05d2f6346f4c399c9119f840d035382eb5715d1c5ed5e71e7","day_root":"0da0b3feed14932783dc3171d64a1d103f7fd0d1e109bd7fb48a4c016d31ec35","day_hash":"d1f94e399213b4c7f9fde7e8e25cd79b55ee9d8e896fe372723eeec68de07e05","changed":"ac9a7bfd388c26235bb8aa0ee35436f41b9916049998d9b715242068578fcbbd"},{"date":"2026-11-10","prev":"d1f94e399213b4c7f9fde7e8e25cd79b55ee9d8e896fe372723eeec68de07e05","day_root":"f72bc9e87856c60fb12cef8a218a846d6c47fa8a8f6e586771d9c0b4cf63df76","day_hash":"5a1474310ac62cb004ff2fcec5a61c8716481a310952a725daaf488aba50c0a4","changed":"b84472c7fbfe762b17471c5919ac97aeb91e73630ff0e5c3d2def153f9b19ec0"},{"date":"2026-11-11","prev":"5a1474310ac62cb004ff2fcec5a61c8716481a310952a725daaf488aba50c0a4","day_root":"21f7df6c77c9d7f683e2b33fdb02beba98762ef682eebc86f72fde81f0cef1e1","day_hash":"1cf69129ce541394e6744ac6fb9d99f4f14e160551ab6e49945b185d6b593f6a","changed":"8d815cbf48f8c75b37c592808d2cf7a54283dac0f8e66c8472082ad6cf030b7e"},{"date":"2026-11-12","prev":"1cf69129ce541394e6744ac6fb9d99f4f14e160551ab6e49945b185d6b593f6a","day_root":"78365182b6a3718b7248cea0565138a2905850c098d10f847c7da651eeeadfc7","day_hash":"7819a0589ea9351c84d7d5630ec0e3c97a886e7ee973b2abb39284ed4a616b3c","changed":"a8c304a2604c36c21c4157a3fb3481d167d9aa07709595f59295b3fa1193e250"},{"date":"2026-11-13","prev":"7819a0589ea9351c84d7d5630ec0e3c97a886e7ee973b2abb39284ed4a616b3c","day_root":"0aa293ccb2dff54e4ec85ac203d09f16f3588ae3e3ad4a5eb44f1817b24bb0d4","day_hash":"a9ef22e0226f84dedef6bad1a199107b7a1664c37274c9acf117c0ea66eabb0b","changed":"308cee358c9a07317868908e2e1a1cc9887cc9f2d90041ad32e8c75a994140fe"},{"date":"2026-11-14","prev":"a9ef22e0226f84dedef6bad1a199107b7a1664c37274c9acf117c0ea66eabb0b","day_root":"85958b831d7500aee9df23c984d87d30191d1e084fb2e2acdffa29dc84bab15f","day_hash":"82e905c2c9005e73273c89598801d671b77465573ac8ab65a4cb606080689b87","changed":"df43bb792af1f759891094a653a1951eefe98594d77937450fce0b699e486385"},{"date":"2026-11-15","prev":"82e905c2c9005e73273c89598801d671b77465573ac8ab65a4cb606080689b87","day_root":"e719a540899c006ab8fe697ead938fc707f7d01692f268ad4477845a216304a9","day_hash":"2fdf6d9bc0e40a027866aa6111b4c3803fdcd6fd41a2d77059827b56c35f4ca3","changed":"ef90831e8ec24cf43eb592f31943ca219773771560ab117926d3c2cc913f9ef6"},{"date":"2026-11-16","prev":"2fdf6d9bc0e40a027866aa6111b4c3803fdcd6fd41a2d77059827b56c35f4ca3","day_root":"66c99e7c93edbe18abf57a3631524ba07c7adc8b8dff704ea3dfaccec984af64","day_hash":"cf822d3bc315795a3f343e0bfef5770b202cf56eed2be421bc1f6ffd7d5f9a1c","changed":"777bb3016eb25ff071824321be4a2e5df6e6cfcc59dc9cc8a4dde7a3f9e13ac5"},{"date":"2026-11-17","prev":"cf822d3bc315795a3f343e0bfef5770b202cf56eed2be421bc1f6ffd7d5f9a1c","day_root":"1c921831c6eb8c9dbebe8db687b171f819d1bce99bbe8f24a9546d7fe7a44395","day_hash":"7fbcfdd47b99b1dd90da511f19c16a61a2cd6a34af7967972fd18f6260bb0624","changed":"e84b92b1c1dfd1004f23fc8e62b6e276e15b1fc2a114ea0253708c6b7dd858f4"},{"date":"2026-11-18","prev":"7fbcfdd47b99b1dd90da511f19c16a61a2cd6a34af7967972fd18f6260bb0624","day_root":"203699dc55e54804edc40188db5fe8e26ffe4a420fee70f94f243306fda6cf36","day_hash":"a4416592e5e2ed21d48239e98c4a1aa19a4cda4e8edaf8cc1b02dd883da3a688","changed":"fa532085c5f15933b4c2d3ff6fe091f31eec40a377e189945822bd14ffcdfbd3"},{"date":"2026-11-19","prev":"a4416592e5e2ed21d48239e98c4a1aa19a4cda4e8edaf8cc1b02dd883da3a688","day_root":"33269820c91ad25ca8d88cebe7ae618c7ffc99af79ff1f025d7668d96ceedb59","day_hash":"2b7cf1252acd232be3c30145ebd37818f3de9ac87d540634665f5908c1966dea","changed":"d976769649ddc3ebea9b7940765379564d30bcbd098e27187694c2d71bae56a1"},{"date":"2026-11-20","prev":"2b7cf1252acd232be3c30145ebd37818f3de9ac87d540634665f5908c1966dea","day_root":"cdda4a0199480c4d85ef6ee79aa40e1f927c37648bec72232109178f6eb3918e","day_hash":"be0e1b0b8643d783be9217d37f10dddf9bbbec706920a0f15baf3eff961c8a4a","changed":"51092b07925efc82af8f299124028d448755077413e7b1e01acb8ac20b007342"},{"date":"2026-11-21","prev":"be0e1b0b8643d783be9217d37f10dddf9bbbec706920a0f15baf3eff961c8a4a","day_root":"44fbc5331b5d5f3b94f9f5ab53ac8c6a611654a7df8424ae4949e88c0f823c9f","day_hash":"9264c1f7759958eb1108cf6b6be16aa43e92bc85d908e065bc1162d1fb1f2449","changed":"eed8aba5e0f7e6ce3918081a0fd09feaa05271516aa6cd06516a86c969dfa247"},{"date":"2026-11-22","prev":"9264c1f7759958eb1108cf6b6be16aa43e92bc85d908e065bc1162d1fb1f2449","day_root":"738a7750a86bed0cb43090c84d8cdfa23990665404d3dd3bd5ef042cf5f90710","day_hash":"5cfb461c1cc6a4d280dcdcf553cde445f96bde8cf648fc44645aff4605ccfa78","changed":"c21a68d549da200021c0eb4c4196d6894aff943705849f206bb4a9865b8e4ec6"},{"date":"2026-11-23","prev":"5cfb461c1cc6a4d280dcdcf553cde445f96bde8cf648fc44645aff4605ccfa78","day_root":"975481eff00e1f197260785314a58b0bff0c2ad79f5612fc55dc81b03798a7f0","day_hash":"76fdfe0ba23830f316fa0691fc6d4b33d665fb432fccbc47e8e03a9b5581dfdb","changed":"8107a4872d6aa477379070ba3dbfc5bf1304793f53b42139778f8696e07fe6fc"},{"date":"2026-11-24","prev":"76fdfe0ba23830f316fa0691fc6d4b33d665fb432fccbc47e8e03a9b5581dfdb","day_root":"594c361ec0c24be7f7cfd2b65b9c3362b0e4c928f7855c9aef735a801965744b","day_hash":"f03b057ca3572c265aab16bdcb1655ebd2ac9faab14e2941cab81d23c4e50f13","changed":"9f4759e64e5d83148949b3c2e33ed758bb2576aaa5c62e30f88785d8a805e189"},{"date":"2026-11-25","prev":"f03b057ca3572c265aab16bdcb1655ebd2ac9faab14e2941cab81d23c4e50f13","day_root":"b7e4510f0752fbbd6b2bca63523e3c126e1407db8cf2efcdbee73d5edc0ecbc9","day_hash":"92ec43f73af4c1544be0e8fa287e9915e19be2842c087d224f75c50cec4f12db","changed":"2411203a2b29a823826c269691d67615a72399591961278c206c02b4c9bab676"},{"date":"2026-11-26","prev":"92ec43f73af4c1544be0e8fa287e9915e19be2842c087d224f75c50cec4f12db","day_root":"3e4487edca7f13a5c944e30c526c635dfa05cad410e15b5a10785ee250104ba2","day_hash":"abddbd1bbec9cf985b1cdcae1c48603458b0683872a3e755dcd7d336bdff98b2","changed":"941685e031e5d51c7a154ea1804cd3571460d33f5ed6a55d509515d9d0faba00"},{"date":"2026-11-27","prev":"abddbd1bbec9cf985b1cdcae1c48603458b0683872a3e755dcd7d336bdff98b2","day_root":"724ee6eede29ef311a76630d2c316a5bf37a8223ccc1880976b10226f228acfd","day_hash":"b1159f993e7abdaea97e4939d439ed98e1d1541bcd094b502bc725447a082e38","changed":"4facaaf93a05cdb1311527c55351280e5b77a68ec181707007a85615153a58a9"},{"date":"2026-11-28","prev":"b1159f993e7abdaea97e4939d439ed98e1d1541bcd094b502bc725447a082e38","day_root":"2026da5dd466f702d7255214954a16d14270191abe27c2ca72832921b43ad80b","day_hash":"19b786631e6dfa3c00b43e4398653038f742b204c7fff60dfefc946d7941d8f8","changed":"7216fe2735089a56f5ceec17f2c8eed752a19e562b72e39ef7428d00dffbffa1"},{"date":"2026-11-29","prev":"19b786631e6dfa3c00b43e4398653038f742b204c7fff60dfefc946d7941d8f8","day_root":"85787b2f5e0c44b8a8dd0cdd463ec7b30c9133d963a563cda89d6596bc573538","day_hash":"c4e140f4b6518d4221f537dd491447bfe7c81904c30cf0c01a9a2666f1733e70","changed":"9556242892836e2674b451099902a916b5c508d2f4d20adccee5a8522eea4f50"},{"date":"2026-11-30","prev":"c4e140f4b6518d4221f537dd491447bfe7c81904c30cf0c01a9a2666f1733e70","day_root":"6bb44d1d268d5614ae380eff2b7eb893993b66adf6150d4f962063aafd5c4d6c","day_hash":"2daa70fd6a5d88a342b5926312a8c2f8e9fa65146bfe6f47607c4ef1db37bada","changed":"de9eec95cda4308553342892a957d6f8f5f79fc08072fdf0357de0c8db0f55de"},{"date":"2026-12-01","prev":"2daa70fd6a5d88a342b5926312a8c2f8e9fa65146bfe6f47607c4ef1db37bada","day_root":"26f1a8a93d40286c51dddf719ce0c48996c90c8bed120eccaeb0acfbd0554bde","day_hash":"12428161156d326e081fdeee6ee1c5af652a22fc92f1d35111aae5df0e672b86","changed":"61fbebad8adef9b4ac54023b5ab1c5a90c38d927c5471d923b384d23ad8b6446"},{"date":"2026-12-02","prev":"12428161156d326e081fdeee6ee1c5af652a22fc92f1d35111aae5df0e672b86","day_root":"5a4570270974236c188500dec9b73c8d681239b26222b610257f3f35446e4c6d","day_hash":"c530a777277de2490852cf5055c0bff39d114c670f01738471916880eee804d6","changed":"2f2c5b1a0948b98704de955cc94f919da0e68bd612013869e1f393ee1d46e85b"},{"date":"2026-12-03","prev":"c530a777277de2490852cf5055c0bff39d114c670f01738471916880eee804d6","day_root":"b461130995b9f8bc05dfd4d961b303f3ce15f7336b7ae234cdcaa4a453d20f67","day_hash":"7784b8180636c07dd2499e8131f88131cf4333f6f95dcbf720d9c59ccf8f3727","changed":"b741a6df3c6fc2fa7f7cf1915f6aeb2a6f3d0ec6ec3df3c6cdc2b25598349cad"},{"date":"2026-12-04","prev":"7784b8180636c07dd2499e8131f88131cf4333f6f95dcbf720d9c59ccf8f3727","day_root":"359704518932a20d30dcd69e539544568514b1e1aece6f3e026e76532e18d5a2","day_hash":"d547c13493f4fe1ded05351d4c034234ae18cab543b5fdf181f8b33c5ed2d793","changed":"d38280f88819632dde2861cdf58db62c4a27024ede3a77134db3b0ef4159f20b"},{"date":"2026-12-05","prev":"d547c13493f4fe1ded05351d4c034234ae18cab543b5fdf181f8b33c5ed2d793","day_root":"77bddb55ea65f1730066a93612484990e2e2dd192669e95becc362027b97d7ef","day_hash":"e0ba74e8b68159c1c12540602a7232a282a24e24a808cfe63cfdaadd6fa44fea","changed":"ab7fa211697450b98f432eebc29a5649dcfa1a83efd1a85e4cb9418d698f99ea"},{"date":"2026-12-06","prev":"e0ba74e8b68159c1c12540602a7232a282a24e24a808cfe63cfdaadd6fa44fea","day_root":"445b0ba93048c7d7c8cba4a66da05356d3e59211fc2f36cba79a83ba4c0fa846","day_hash":"f87406261ce8234e4065db3fab7400cddcc643a75530dd5bd8f32c6ad328e07f","changed":"b18af8be5d469900264898e2c15bdaffb0dbdb602e9bf11ab599e629148867c2"},{"date":"2026-12-07","prev":"f87406261ce8234e4065db3fab7400cddcc643a75530dd5bd8f32c6ad328e07f","day_root":"eaa265967f9d73510344b745c8b16f69a14ac750e7ee055a15956d657641d437","day_hash":"c2ca0a7e7593f541bd150abbea0ad19afc13d9aafe8e4355866cfe33ca49eaee","changed":"89bf26f4d8f832d27795b24aca49707827853b61785f4c4a794ad57d3015a839"},{"date":"2026-12-08","prev":"c2ca0a7e7593f541bd150abbea0ad19afc13d9aafe8e4355866cfe33ca49eaee","day_root":"2b3fe443ba324e4e7244077ae18addcc0a984f368b192d4901c9d77e6b6f959a","day_hash":"3a65e354d588fb8bf42b6fef0941d0f457d3f090772cd76359c06e8c91ffcd80","changed":"0964b2fb843465b5b37e102bd6be47ea4df9364a32b059f8f8274df2007c70fc"},{"date":"2026-12-09","prev":"3a65e354d588fb8bf42b6fef0941d0f457d3f090772cd76359c06e8c91ffcd80","day_root":"872f38993a5a4358298ff8107d996bc27b9857a50280c2ba672d58b04f1fc29d","day_hash":"047b7ee472246169ac085944e8ad3bb0bd225f2f11eed4416029490c365fd57e","changed":"cd735b829f229b27d713e7fbfa956e5747e0f1bb33adcc2678e99ae3295ddbbb"},{"date":"2026-12-10","prev":"047b7ee472246169ac085944e8ad3bb0bd225f2f11eed4416029490c365fd57e","day_root":"76cdac8d8b2f35b7e67c3240de9ec59ee45b273b6145e88f9b88f600a69fdcf3","day_hash":"280960cb01eac4c494d3d9658b58628ef9e0d2e3b42fad827b244830db07b0ee","changed":"e300fbb6cea5773e2d5e5ec6b13acbab3292931a98fd60597114618025fe79ec"},{"date":"2026-12-11","prev":"280960cb01eac4c494d3d9658b58628ef9e0d2e3b42fad827b244830db07b0ee","day_root":"396f705ea664091eb763e51fdddd89c5a141736ee5257285d4708b8bdc55306e","day_hash":"514454f9cf5dfb3347ce3c967a3ef4d4f8ead9df2dc98b750dd2cb55bc698946","changed":"31aa9f8a80b58ec0fd85071455e4fd3b76c11ab7032f552d0db9a089d42dfad3"},{"date":"2026-12-12","prev":"514454f9cf5dfb3347ce3c967a3ef4d4f8ead9df2dc98b750dd2cb55bc698946","day_root":"22c0bd158690389f79ed05644a8acba2ac6c98252e3f0cdcffdd261608973d12","day_hash":"8cc0050b5af6b1aaa6d06a51c9abd6643a1d1e425fe27b7b1b83b50620515eff","changed":"f3f8369ceb7bbc0f3222cd2c3002519998d3d207bb0f94e69012e5da971707f1"},{"date":"2026-12-13","prev":"8cc0050b5af6b1aaa6d06a51c9abd6643a1d1e425fe27b7b1b83b50620515eff","day_root":"7d92b34ee4bdfcf08ba6b4e2a55959a1b3d59da4b388f02f6931b157b8c713a3","day_hash":"b4de08828c0833e3900a4182b830a6a9f52fa71bff914c75392263942bca0706","changed":"23631481ce05800bef40d86277d3a89e8d3a8adcae118248b46daf4989f59747"},{"date":"2026-12-14","prev":"b4de08828c0833e3900a4182b830a6a9f52fa71bff914c75392263942bca0706","day_root":"3f0380ca9ecc4b57a84dbf63cd3434b6e77e274c97f2e31e6e2fff78e71bd124","day_hash":"ee23d4a7d97c72674b06dedcd764ee31bf6d642b2fbabbc8e2e12b81a5bfccaa","changed":"125de52dfb43356b291047e28f2d1848197d2a0d7c4e11d913e6ff0afdce1c29"},{"date":"2026-12-15","prev":"ee23d4a7d97c72674b06dedcd764ee31bf6d642b2fbabbc8e2e12b81a5bfccaa","day_root":"f2b607cecc616f0cb711f247f452ec16c6e4ebb2feb53a6ef62dd6dd7a785847","day_hash":"5e67bf19809fe61b31e3be5d254fc8db39ee7b805aa45cebabdcb7f6f7deca00","changed":"3bd5a103039997724e12d62a7d11db47e31320c8996b04262e8b273b0fa955b3"},{"date":"2026-12-16","prev":"5e67bf19809fe61b31e3be5d254fc8db39ee7b805aa45cebabdcb7f6f7deca00","day_root":"fee91ff259a0544d6a6a5a014584cf2d8a367e88e70fe8f2adc78dcbf3937adb","day_hash":"01da9ec5fe5a4e334585d72637afbf29d6bbfc8921009a5ed846b3dfc51d27df","changed":"785946266148fc9aadd84c83f4675e9aaa21c1666e94a972a87b0e910a0f012a"},{"date":"2026-12-17","prev":"01da9ec5fe5a4e334585d72637afbf29d6bbfc8921009a5ed846b3dfc51d27df","day_root":"93ce444475e74f6b7d12b97d64f486461d45cebb906c2cc9ca150b307b65b8b7","day_hash":"230326ccef1fb8c5953f90fafa10b62e73e77931919d5d31a6ec20d750c751d5","changed":"451aec9f967fef573adf8959c321377a97601928d87d062fd8320cbfe7124c19"},{"date":"2026-12-18","prev":"230326ccef1fb8c5953f90fafa10b62e73e77931919d5d31a6ec20d750c751d5","day_root":"805f5482aa93d08030d5c5a255106f7748e5e4817fdb95168154ce0f4e3f141b","day_hash":"992ab18e78beeb5c7078dcd6577821e1b0ff04c05b97a822718739ee3b023ef0","changed":"e978f93e573cca85f0df20f1b1950af0d9e1e77e584fe76d344f8bfb7119b7ab"},{"date":"2026-12-19","prev":"992ab18e78beeb5c7078dcd6577821e1b0ff04c05b97a822718739ee3b023ef0","day_root":"da25e77fb6fc7f0ae565042eb6f8b28554d66fb6ac273a780916e99c900ed68c","day_hash":"0c7a3e9a4fd6b1fde01f512597a6dfec80d365832cbfc2f8ae4456c278409859","changed":"c036ce5239e5609da314ac847d9be9b75282caeb48591b10d490e866befdc353"},{"date":"2026-12-20","prev":"0c7a3e9a4fd6b1fde01f512597a6dfec80d365832cbfc2f8ae4456c278409859","day_root":"b4fa30e4512bc031f723bfe104dff1127447adbdb3b7200c83a2f2ad17a832dd","day_hash":"fe9b94f1343b3c9235a41e1d5e269672d4f0dc751a73889f2b0ecc9cd323ef2d","changed":"c83b6c7db6f16282d5c093ac536ec20bf4acea3529e03ac15399b5e6936c1ba5"},{"date":"2026-12-21","prev":"fe9b94f1343b3c9235a41e1d5e269672d4f0dc751a73889f2b0ecc9cd323ef2d","day_root":"fe38205ce2dfee0d22c8ac60bebc04fa74aea72c8d5337be322759d23c754bde","day_hash":"628e294e3d16b7b30f744fb88f891599b44bc8ac9c2c737c10c252efc5e0c6eb","changed":"72fb0e19caf613729aed52e995d19457144775fa43937903ac0165d9de02b4cb"},{"date":"2026-12-22","prev":"628e294e3d16b7b30f744fb88f891599b44bc8ac9c2c737c10c252efc5e0c6eb","day_root":"3d665882630037c090b5038bd266875cc46de4268502bfc92c8f0c2defbc0a53","day_hash":"98c6e4c00643af93edc1baff8180a23e006865216c81ad5ca9a7a5cee1803c2f","changed":"3b80d4b021a5c70a17134d1fdc4c582666b37b6e9766f92f2983541c209d9c07"},{"date":"2026-12-23","prev":"98c6e4c00643af93edc1baff8180a23e006865216c81ad5ca9a7a5cee1803c2f","day_root":"883c2a7503459f9dea745584cd7ec3ec2fe1b8c55e91eb41fe108f879d6d6cbe","day_hash":"1bf63963ae3ddcc4a98194e03f4971a5635e46f76a0b577c3241db9611e05c42","changed":"ff977c34626c871981884445213c70fac7e914c858b6f54806ae8a1b6ed1893c"},{"date":"2026-12-24","prev":"1bf63963ae3ddcc4a98194e03f4971a5635e46f76a0b577c3241db9611e05c42","day_root":"52de1699bf1d8e94400f3452f95fa1f329ff125f59ebccd5842a2586a50f15e6","day_hash":"9731753e8ec6c59a5d0be0d2c588b57eeede2260992badda951df380d18b6b49","changed":"f16f84f96c529a163b47f46e5ced9b4244c98f1edf43f471d0bc2bf3fa086057"},{"date":"2026-12-25","prev":"9731753e8ec6c59a5d0be0d2c588b57eeede2260992badda951df380d18b6b49","day_root":"d00750862ea07bb2f4eb0960b38d9862140fe605beced98307d3c1e844c11337","day_hash":"ec41f8b01035420af07a6e164e0abf6e587a675d241b7589b943cdfc8fd63bce","changed":"2fb236485acac8fd3266f79fd38a8bd1fd87a8d1e440ecfb18a5cb882790586e"},{"date":"2026-12-26","prev":"ec41f8b01035420af07a6e164e0abf6e587a675d241b7589b943cdfc8fd63bce","day_root":"3dfc4ec4035350ad2c94e2dae1f44f7280a7f1ca5a96555737db5db2edd333c4","day_hash":"ccd68451f1c27f7d86ee26205ecef9fa29d48621e06c3b6ba277dd837b15d793","changed":"6290a0862372a0cf6d26034ca85a87dc2819dc7c5df0e314c3729b310f149d84"}];
+const recentLimit=56;
+let entries=[],last=0,seeds=[],ticks=[],profiles=[],full=[],touched=false;
+const period=get('.ap-archive select'),retry=get('.ap-onfile');
+const toBytes=s=>Uint8Array.from(s.match(/../g),v=>parseInt(v,16));
+const canvas=get('canvas'), board=get('.ap-field'), ctx=canvas.getContext('2d');
+const scale=get('.ap-range'),play=get('.ap-play'),view=get('.ap-view'),inspect=get('.ap-notes');
+const graphic=get('.ap-type'),change=get('.ap-change'),result=get('.ap-result');
+const reduce=window.matchMedia('(prefers-reduced-motion:reduce)');
+const {PI,sin,cos,abs,min,max,round,floor}=Math, tau=PI*2;
+const clamp=(v,l,h)=>min(h,max(l,v));
+const short=i=>entries[i].date.slice(5).replace('-','.');
+const pad=v=>String(v).padStart(2,'0');
+let active=0,initial=true,modified=false,revision=0,playTimer=0,frame=0,scrub=null,geometry=null,hot=-1;
+const bg=document.createElement('canvas'),ink=bg.getContext('2d');
+// Build a closed field of grain from the record bytes. The radius used for drawing,
+// picking and the date leader is always the same, including near a narrow ring.
+const vectors=2048;
+const unit=Array.from({length:vectors},(_,j)=>[cos(tau*j/vectors),sin(tau*j/vectors)]);
+function fibers(n,key){
+  let state=(key|0)||1;
+  const knots=new Float32Array(n+1);
+  for(let j=0;j<n;j++){
+    state^=state<<13; state^=state>>>17; state^=state<<5;
+    knots[j]=(state>>>0)/2147483648-1;
+  }
+  knots[n]=knots[0];
+  return t=>{
+    const x=n*(t-floor(t)),k=floor(x),f=x-k;
+    return knots[k]+(knots[k+1]-knots[k])*f*f*(3-2*f);
+  };
+}
+function ringSeed(d){
+  return (round(d[0]*255)<<24)^(round(d[10]*255)<<16)^(round(d[18]*255)<<8)^round(d[31]*255);
+}
+function grow(){
+  const out=[],span=entries.length+2;
+  // A common grain flows across the cut. Only the amount of local growth
+  // changes from date to date, so adjacent contours belong to one piece.
+  const broad=fibers(9,217113),lobe=fibers(17,77493),bark=fibers(36,820077),
+        ridge=fibers(81,918379),fine=fibers(188,791369),pore=fibers(421,525263);
+  for(let i=0;i<=last;i++){
+    const d=seeds[i],key=ringSeed(d),f=(i+3)/span;
+    const year=fibers(11,key^0x1a5987),cell=fibers(47,key^0x6df901),
+          tooth=fibers(258,key^0x37c61a),line=new Float32Array(vectors);
+    for(let j=0;j<vectors;j++){
+      const u=j/vectors,a=tau*u;
+      const t=u+.009*sin(3*a+f*2.1)+.006*f;
+      const silhouette=.036*sin(4*a+f*2.8)+.049*cos(2*a-2.75*f)
+          +.036*broad(t-.019*f)+.016*lobe(t+.022*f)
+          +.010*bark(t-.006*f)+.0044*ridge(t)+.00165*fine(t)+.0008*pore(t);
+      const local=.49*(d[9]-.5)+.247*year(u)+.111*cell(u)+.028*tooth(u);
+      const radius=f*(1+silhouette)+.066*f*(1-f)*sin(a+.5)+local/span;
+      line[j]=max(radius,i?out[i-1][j]+.40/span:0);
+    }
+    out.push(line);
+  }
+  return out;
+}
+function distance(i,a){
+  const q=(a/tau-floor(a/tau))*vectors,j=floor(q),p=profiles[i];
+  return p[j]+(p[(j+1)%vectors]-p[j])*(q-j);
+}
+
+// This layer is shared by every hover, playback step and selection.
+// A lit latewood ridge borders a darker trough. Interrupted fibres, vessels
+// and fine radial rays catch the same raking light at different depths.
+// Narrow radial checks interrupt the ridges in a few places. Their fine
+// shadow is drawn into the wood surface, beneath the interactive line.
+function checks(radius,rx){
+  const samples=Math.ceil(radius*1.21*rx)+1;
+  const seam=new Float32Array(samples*8),scale=clamp(radius/575,.48,1.16);
+  const set=[
+    [2.71,.35,1.21,.008,.86],[3.54,.57,1.21,-.069,1.35],
+    [4.23,.18,.68,.054,.72],[1.06,.31,.77,.056,.74],
+    [3.11,.77,1.21,.017,.85],[2.03,.11,.43,-.058,.54],
+    [4.78,.28,.89,.012,.57],[.46,.11,.79,-.021,.67]
+  ];
+  set.forEach(([th,from,to,bend,weight],k)=>{
+    const n=fibers(17,49091+k*47951),f=fibers(75,929247+k*52151),p=fibers(231,16649+k*33463);
+    const start=round(from*radius*rx),end=min(samples,round(to*radius*rx));
+    for(let j=start;j<end;j++){
+      const t=(j-start)/(end-start),r=j/rx;
+      const a=th+bend*(t-.5)+.006*n(t)+.0022*f(t)+.00091*p(t);
+      const idx=(j*4+(k%4))*2;
+      seam[idx]=a;
+      seam[idx+1]=scale*weight*(.84+.23*n(t)+.18*p(t))*(to>1?Math.sqrt(t):sin(t*PI));
+    }
+  });
+  return seam;
+}
+
+function cutField(g){
+  const count=entries.length, stride=vectors+1;
+  const edges=new Float32Array(stride*count),strength=new Float32Array(edges.length),
+        softness=new Float32Array(edges.length),strand=new Float32Array(edges.length);
+  const rays=new Float32Array(vectors*4+1),tint=new Float32Array(stride);
+  const drift=fibers(23,932427),cloud=fibers(63,1361059),r1=fibers(642,472079),
+        r2=fibers(2950,6267021),r3=fibers(6136,2050303);
+  for(let j=0;j<=vectors*4;j++){
+    const t=j/(vectors*4);
+    const peak=r2(t);
+    rays[j]=.57*r1(t)+.76*peak+.64*r3(t)+max(0,peak-.65)*3.45;
+    if(j%4===0){
+      const a=t*tau;
+      tint[j/4]=.93+.16*cos(2*a-.63)+.095*cos(5*a+1.62)+.11*drift(t)+.07*cloud(t);
+    }
+  }
+  for(let i=0;i<count;i++){
+    const d=seeds[i],base=i*stride,key=ringSeed(d);
+    const soft=fibers(18,key^0x68435),pores=fibers(123,key^0x19f523),
+          tiny=fibers(749,key^0x679323),slip=fibers(34,key^0x6c457);
+    for(let j=0;j<=vectors;j++){
+      const ix=base+j,t=j/vectors;
+      edges[ix]=profiles[i][j%vectors]*g.r;
+      const p=pores(t),s=soft(t);
+      strength[ix]=(.36+.77*d[7]+.19*d[20])*(1+.27*s+.22*p+.18*tiny(t));
+      softness[ix]=clamp(.55+.78*d[12]+.24*s+.24*p,.43,1.7);
+      strand[ix]=clamp(.50+.28*s+.44*slip(t)+.13*p+.09*tiny(t),0,1);
+    }
+  }
+  const rx=bg.width/g.w,ry=bg.height/g.h;
+  const x0=max(0,floor((g.cx-1.24*g.r)*rx)),width=bg.width-x0;
+  const pixel=1/rx,gain=clamp(g.r/500,.61,1.16);
+  const seam=checks(g.r,rx);
+  const step=max(.7,min(1.3,g.r/(count+2)/9));
+  const size=gain*.86+pixel*.20, flake=.06*gain+.04;
+  const core=edges[0],radius=g.r;
+  const ramp=new Uint8ClampedArray(256*4);
+  for(let v=0;v<256;v++){
+    ramp[v*4]=9+v*(.678+.00092*v);
+    ramp[v*4+1]=11+v*(.817+.00049*v);
+    ramp[v*4+2]=15+v;
+    ramp[v*4+3]=255;
+  }
+  const paintValues=new Uint32Array(ramp.buffer);
+  const end=last*stride;
+  return (buffer,from,to)=>{
+    const pixels=new Uint32Array(buffer.data.buffer);
+    for(let row=from;row<to;row++){
+      const y=(row+.5)/ry-g.cy;
+      let base=end,p=row*width,noise=(row+1234567)|0;
+      for(let col=0;col<width;col++,p++){
+        const x=(col+x0+.5)*pixel-g.cx;
+        const rad=Math.sqrt(x*x+y*y),rel=rad/radius;
+        if(rel>1.2){pixels[p]=paintValues[0];continue}
+        const angle=Math.atan2(y,x),a=angle<0?angle+tau:angle,index=min(vectors-1e-8,a*(vectors/tau));
+        const j=floor(index),part=index-j;
+        // Walk neighbouring rings on a scanline, with circular interpolation.
+        while(base>0&&edges[base-stride+j]+part*(edges[base-stride+j+1]-edges[base-stride+j])>rad)base-=stride;
+        while(base<end&&edges[base+j]+part*(edges[base+j+1]-edges[base+j])<rad)base+=stride;
+        const k=base+j,outer=edges[k]+part*(edges[k+1]-edges[k]);
+        const inner=base?edges[k-stride]+part*(edges[k-stride+1]-edges[k-stride]):0;
+        const ringWidth=outer-inner;
+        const residual=outer-rad;
+        if(residual< -3.8*size){pixels[p]=paintValues[0];continue}
+        const close=base&&rad-inner<residual;
+        const m=close?k-stride:k;
+        const fold=strand[m]+part*(strand[m+1]-strand[m]);
+        const sw=softness[m]+part*(softness[m+1]-softness[m]);
+        const intensity=strength[m]+part*(strength[m+1]-strength[m]);
+        const t=rad-inner,phase=t/ringWidth;
+        const q=4*index,l=floor(q);
+        const fiber=rays[l]+(rays[l+1]-rays[l])*(q-l);
+        const spread=tint[j]+part*(tint[j+1]-tint[j]);
+        noise=(Math.imul(noise,1664525)+1013904223)|0;
+        const grit=noise/2147483648;
+        const speck=(noise&65535)/32768-1;
+        const offset=close?-t:residual;
+        const w=max(.38*pixel,min(sw*size,.29*ringWidth));
+        const d=(offset+(grit+.54*fiber)*flake)/w;
+        const dd=d*d;
+        const crest=1/(1+dd*(2.68+dd*1.12));
+        const lip=max(0,1-abs(d-1.45)*1.65);
+        const edge=max(0,1-abs(d+1.32)*.69);
+        const shade=max(0,1-abs(d)*.295);
+        const within=clamp(1+residual/(2.75*size),0,1);
+        const mix=sw*fold;
+        const fine=clamp((1-phase)*1.22,0,1);
+        const vessel=max(0,1-abs(phase-.23-.15*fold-.04*fiber)*6);
+        const raysOnFace=fiber*(.58+fold*.68)*(.37+.63*min(1,rel*4));
+        const wood=(13.6+7.9*phase*phase+11.9*mix+6.1*raysOnFace+6.7*grit+2.8*speck
+          +vessel*max(0,-speck-.37)*25-5*edge-5*fine)*within;
+        const catchLight=(117*crest+18*shade+lip*(16+fold*57)*step)
+          *intensity*spread*(1+.15*grit+.12*raysOnFace);
+        const pit=base?1:clamp(rad/(core*.95),.14,1);
+        let color=wood*(.73+.26*spread)*pit+catchLight+3*(1-min(1,rel));
+        const crack=round(rad*rx)*8;
+        for(let c=crack;c<crack+8;c+=2){
+          const span=seam[c+1];
+          if(span<=.01||abs(a-seam[c])>.045)continue;
+          const off=(a-seam[c])*rad+.18*grit;
+          const dark=clamp((span+.45-abs(off))*1.7,0,1)*min(1,span*3);
+          const rim=max(0,1-abs(off-span-.62)*1.4)*min(1,span*2);
+          color=color*(1-.94*dark)+rim*within*(20+24*fold);
+        }
+        pixels[p]=paintValues[clamp(round(color),0,255)];
+      }
+    }
+  };
+}
+
+// Keep a light first pass visible during resize. The detailed surface is
+// generated in small slices, then swapped in as a whole, never per frame.
+let grainFrame=0;
+function develop(g){
+  cancelAnimationFrame(grainFrame);
+  let row=0,scan,cut;
+  const w=bg.width,h=bg.height;
+  const start=max(0,floor((g.cx-1.24*g.r)*w/g.w));
+  function slice(){
+    if(g!==geometry)return;
+    if(!scan){
+      cut=ink.createImageData(w-start,h);
+      scan=cutField(g);
+    }
+    const until=performance.now()+7;
+    do {
+      const end=min(row+8,h);
+      scan(cut,row,end); row=end;
+    }while(row<h&&performance.now()<until);
+    if(row<h){grainFrame=requestAnimationFrame(slice);return}
+    ink.save();ink.setTransform(1,0,0,1,0,0);
+    ink.putImageData(cut,start,0);ink.restore();
+    falloff(ink,g);
+    paint(display);
+  }
+  grainFrame=requestAnimationFrame(slice);
+}
+
+function pathAt(value){
+  const g=geometry,lo=floor(value),hi=min(last,lo+1),blend=value-lo;
+  const a=profiles[lo],b=profiles[hi],path=new Path2D();
+  for(let j=0;j<vectors;j++){
+    const radius=(a[j]+(b[j]-a[j])*blend)*g.r;
+    path.lineTo(g.cx+radius*unit[j][0],g.cy+radius*unit[j][1]);
+  }
+  path.closePath();
+  return path;
+}
+function falloff(c,g){
+  const mask=c.createLinearGradient(0,0,0,g.h);
+  const stops=g.narrow?[[0,1],[.135,.985],[.27,.59],[.385,.05],[.66,.02],[.87,.94],[.92,1]]:[[0,.91],[.085,.5],[.276,.015],[.62,.01],[.85,.59],[1,1]];
+  for(const [at,a] of stops) mask.addColorStop(at,'rgba(9,11,15,'+a+')');
+  c.fillStyle=mask;c.fillRect(0,0,g.w,g.h);
+  const haze=c.createLinearGradient(0,0,g.w,0);
+  const left=g.narrow?[[0,.95],[.14,.81],[.42,.08],[.58,0],[1,.12]]:[[0,1],[.235,1],[.316,.76],[.49,.13],[.788,0],[1,.13]];
+  for(const [at,a] of left) haze.addColorStop(at,'rgba(9,11,15,'+a+')');
+  c.fillStyle=haze;c.fillRect(0,0,g.w,g.h);
+}
+function compose(){
+  const w=board.clientWidth,h=board.clientHeight;
+  if(!w||!h)return;
+  const density=clamp(window.devicePixelRatio||1,1.65,2.75);
+  const ratio=min(density,3200/w);
+  if(geometry&&geometry.w===w&&geometry.h===h&&geometry.ratio===ratio)return;
+  const narrow=w<=620;
+  const r=narrow?min(w*.578,h*.535):min(w*.482,h*.922);
+  const g=geometry={w,h,narrow,ratio,r,cx:w*(narrow?.756:.774),cy:h*(narrow?.491:.435)};
+  for(const surface of [canvas,bg]){
+    surface.width=round(w*ratio);surface.height=round(h*ratio);
+    const c=surface.getContext('2d');
+    c.setTransform(surface.width/w,0,0,surface.height/h,0,0);c.lineJoin='round';
+  }
+  ink.fillStyle='#090b0f';ink.fillRect(0,0,w,h);
+  const glow=ink.createRadialGradient(g.cx,g.cy,0,g.cx,g.cy,g.r*1.1);
+  glow.addColorStop(0,'#131a26');glow.addColorStop(.42,'#0d1119');glow.addColorStop(1,'#090b0f');
+  ink.fillStyle=glow;ink.fillRect(0,0,w,h);
+  g.paths=entries.map((_,i)=>pathAt(i));
+  for(let i=last;i>=0;i--){
+    const d=seeds[i],p=g.paths[i],gain=clamp(r/410,.71,1.21);
+    ink.lineWidth=(.54+d[12]*.96)*gain;
+    ink.strokeStyle='rgba(201,217,248,'+(.24+.55*d[7])+')';
+    ink.stroke(p);
+    ink.save();ink.translate(g.cx,g.cy);
+    const echo=1+(.045+.13*d[3])/(i+3);
+    ink.scale(echo,echo);ink.translate(-g.cx,-g.cy);
+    ink.globalAlpha=.38;ink.lineWidth=.73*gain;ink.stroke(p);ink.restore();
+  }
+  falloff(ink,g);
+  const light=ctx.createLinearGradient(0,0,0,h);
+  const stops=narrow?[[.13,0],[.27,.32],[.405,1],[.68,1],[.824,0]]:[[0,.04],[.205,1],[.695,1],[.949,0]];
+  for(const [at,a] of stops)light.addColorStop(at,'rgba(242,248,255,'+a+')');
+  g.light=light;
+  paint(display);develop(g);
+}
+let display=active;
+function paint(at){
+  if(!geometry)return;
+  const g=geometry,{w,h,narrow,ratio,r,cx,cy}=g;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bg,0,0);ctx.restore();
+  const path=Number.isInteger(at)?g.paths[at]:pathAt(at);
+  ctx.save();
+  if(hot>=0&&hot!==active&&inspect.hidden){
+    ctx.globalAlpha=.5;ctx.lineWidth=1.3;ctx.strokeStyle=g.light;ctx.stroke(g.paths[hot]);ctx.globalAlpha=1;
+  }
+  ctx.lineWidth=clamp(r/252,1.35,2.16);ctx.strokeStyle=g.light;
+  ctx.shadowColor='#7ab5ff';ctx.shadowBlur=ratio*7.15;ctx.stroke(path);
+  ctx.shadowBlur=ratio*2.7;ctx.globalAlpha=.86;ctx.lineWidth*=.62;ctx.stroke(path);ctx.restore();
+  if(!inspect.hidden)return;
+  const theta=PI*(narrow?.863:.925),idx=round(theta/tau*vectors),lo=floor(at);
+  const ra=profiles[lo][idx],rb=profiles[min(last,lo+1)][idx];
+  const radius=(ra+(rb-ra)*(at-lo))*r;
+  const x=cx+unit[idx][0]*radius,y=cy+unit[idx][1]*radius;
+  const tx=narrow?.061*w:.18*w,ty=h*(narrow?.753:.652);
+  const fs=narrow?14:clamp(w*.017,15,22);
+  const elbow=min(x-8,tx+fs*3.45);
+  ctx.save();
+  ctx.font='400 '+fs+'px "SFMono-Regular",Consolas,"Liberation Mono",monospace';
+  ctx.textBaseline='bottom';ctx.fillStyle='#e8f2ff';ctx.fillText(short(active),tx,ty-5);
+  ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(elbow,ty);
+  const ax=max(elbow,x-abs(ty-y)*.94);ctx.lineTo(ax,ty);ctx.lineTo(x,y);
+  ctx.lineWidth=.85;ctx.strokeStyle='rgba(191,214,245,.84)';ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,narrow?3.05:3.75,0,tau);
+  ctx.shadowColor='#b1d1ff';ctx.shadowBlur=12*ratio;ctx.fillStyle='#fff';ctx.fill();ctx.fill();ctx.restore();
+}
+function moveTo(i,animate){
+  cancelAnimationFrame(frame);
+  if(!animate||reduce.matches||abs(display-i)<.015){
+    display=i;paint(i);return;
+  }
+  const from=display,start=performance.now(),duration=playTimer?265:min(295,145+abs(i-display)*4.2);
+  function step(t){
+    const f=clamp((t-start)/duration,0,1);
+    display=f===1?i:from+(i-from)*(1-(1-f)**3);paint(display);
+    if(f<1)frame=requestAnimationFrame(step);
+  }
+  frame=requestAnimationFrame(step);
+}
+function hit(e){
+  if(!geometry)return -1;
+  const b=canvas.getBoundingClientRect(),g=geometry;
+  const x=e.clientX-b.left,y=e.clientY-b.top,a=(Math.atan2(y-g.cy,x-g.cx)+tau)%tau;
+  const dist=Math.hypot(x-g.cx,y-g.cy)/g.r;
+  if(!scrub&&(y<g.h*(g.narrow?.235:.04)||y>g.h*(g.narrow?.85:.91)))return -1;
+  let value=0,err=Infinity;
+  for(let i=0;i<entries.length;i++){
+    const gap=abs(dist-distance(i,a));
+    if(gap<err){value=i;err=gap}
+  }
+  return !scrub&&value===last&&err>.04?-1:value;
+}
+
+function formatDigest(node,s){
+  node.replaceChildren();
+  for(let j=0;j<64;j+=32){
+    const part=document.createElement('span');part.textContent=s.slice(j,j+32);node.appendChild(part);
+  }
+}
+async function check(){
+  const rev=++revision;if(inspect.hidden)return;
+  let item=entries[active];
+  get('.ap-note-date').dateTime=item.date;
+  get('.ap-note-date').textContent=short(active);
+  if(!item.day_hash){
+    change.disabled=true;
+    change.textContent='读取中';
+    result.classList.remove('ap-mismatch');
+    result.textContent='正在读取';
+    get('.ap-original').textContent='…';
+    get('.ap-recalculated').textContent='…';
+    get('.ap-method').textContent='本地计算的摘要';
+    try {
+      const proof=await readProof(item);
+      if(rev!==revision)return;
+      Object.assign(item,proof);
+    } catch {
+      if(rev!==revision)return;
+      result.textContent='未核对';
+      get('.ap-original').textContent='暂时无法读取这一天的公开记录。';
+      get('.ap-recalculated').textContent='—';
+      change.textContent='重新读取';
+      change.disabled=false;
+      return;
+    }
+  }
+  change.disabled=false;
+  formatDigest(get('.ap-original'),item.day_hash);
+  change.textContent=modified?'恢复原值':'改动副本中的一位';
+  const root=modified?(item.day_root[0]==='0'?'1':'0')+item.day_root.slice(1):item.day_root;
+  let digest,live=false;
+  try {
+    const payload=new Uint8Array(74);
+    payload.set(toBytes(item.prev+root));payload.set(new TextEncoder().encode(item.date),64);
+    const output=await window.crypto.subtle.digest('SHA-256',payload);
+    digest=Array.from(new Uint8Array(output),n=>n.toString(16).padStart(2,'0')).join('');
+    live=true;
+  }catch{
+    if(!item.changed){
+      if(rev!==revision)return;
+      get('.ap-recalculated').textContent='请在支持本地核对的浏览器中打开。';
+      result.textContent='未核对';change.disabled=true;return;
+    }
+    digest=modified?item.changed:item.day_hash
+  }
+  if(rev!==revision)return;
+  const same=digest===item.day_hash;
+  get('.ap-method').textContent=(modified?'副本':'本地')+(live?'计算的摘要':'摘要（预计算示例）');
+  formatDigest(get('.ap-recalculated'),digest);
+  result.textContent=same?'两份摘要一致':'摘要不一致';
+  result.classList.toggle('ap-mismatch',!same);
+}
+function updatePlay(){
+  play.disabled=last===0;
+  play.textContent=playTimer?'暂停':last&&active===last?'重播':'播放';
+  get('.ap-date time').setAttribute('aria-live',playTimer?'off':'polite');
+}
+function stop(){
+  clearInterval(playTimer);playTimer=0;updatePlay();
+}
+function choose(i,animate=true,auto=false){
+  if(!auto)stop();
+  if(i<0||i>last||!Number.isInteger(i))return;
+  hot=-1;
+  if(i===active&&!initial){paint(display);return}
+  initial=false;active=i;modified=false;
+  const e=entries[i],dt=get('.ap-date time');
+  scale.value=i;scale.setAttribute('aria-valuetext',e.date+'，第 '+(i+1)+' 条');
+  dt.dateTime=e.date;dt.textContent=e.date.replaceAll('-','.');
+  get('.ap-count').textContent=pad(i+1)+' / '+entries.length;
+  ticks.forEach((node,k)=>{
+    node.classList.toggle('ap-active',k===i);
+    node.classList.toggle('ap-past',k<i);
+  });
+  updatePlay();moveTo(i,animate);check();
+}
+function toggle(open){
+  stop();hot=-1;scrub=null;modified=false;
+  inspect.hidden=!open;graphic.hidden=open;
+  retry.hidden=!snapshot||open;
+  view.setAttribute('aria-expanded',String(open));
+  view.textContent=open?'收起记录':'核对记录';
+  check();paint(display);
+  if(open&&!change.disabled)change.focus({preventScroll:true});
+  else view.focus({preventScroll:true});
+}
+play.addEventListener('click',()=>{
+  if(last===0)return;
+  if(playTimer){stop();return}
+  if(active===last)choose(0,false);
+  if(!inspect.hidden&&modified){modified=false;check()}
+  const next=()=>{
+    choose(active+1,true,true);
+    if(active===last)stop();
+  };
+  playTimer=setInterval(next,reduce.matches?1050:675);updatePlay();
+});
+view.addEventListener('click',()=>toggle(inspect.hidden));
+get('.ap-return').addEventListener('click',()=>toggle(false));
+change.addEventListener('click',()=>{stop();modified=entries[active].day_hash?!modified:false;check()});
+scale.addEventListener('input',()=>choose(Number(scale.value),false));
+scale.addEventListener('pointerdown',stop);
+parent.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!inspect.hidden){e.preventDefault();toggle(false);return}
+  if(e.target===scale||e.target===period||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();choose(clamp(active+(e.key==='ArrowRight'?1:-1),0,last));
+  }
+});
+canvas.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  const i=hit(e);if(i<0)return;
+  scrub={id:e.pointerId,x:e.clientX,y:e.clientY};
+  canvas.setPointerCapture(e.pointerId);
+  choose(i);scale.focus({preventScroll:true});
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!e.isPrimary)return;
+  if(scrub&&scrub.id===e.pointerId){
+    if(Math.hypot(e.clientX-scrub.x,e.clientY-scrub.y)>3)choose(hit(e),false);
+  }else if(e.pointerType==='mouse'){
+    const i=hit(e);
+    canvas.style.cursor=i<0?'default':'crosshair';
+    if(i!==hot){hot=i;paint(display)}
+  }
+});
+canvas.addEventListener('pointerleave',()=>{hot=-1;paint(display)});
+for(const k of ['pointerup','pointercancel','lostpointercapture']){
+  canvas.addEventListener(k,e=>{if(scrub&&scrub.id===e.pointerId)scrub=null});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+window.addEventListener('pagehide',stop);
+// Archive is read-only. Dates come from real ledger files, never from the clock alone.
+const repo='Felixdadsas/annulus-proof',hex=/^[0-9a-f]{64}$/;
+const checkedDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&
+  Number.isFinite(Date.parse(d))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+const fileId=id=>typeof id==='string'&&/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(id);
+function extractIndex(index){
+  if(!index||index.truncated||!Array.isArray(index.tree))throw Error('No complete index');
+  const days=new Map();
+  for(const row of index.tree){
+    if(row?.type!=='blob'||!fileId(row.sha))continue;
+    const m=/^proofs\/(\d{4}-\d{2}-\d{2})\.json$/.exec(row.path);
+    if(m&&checkedDate(m[1]))days.set(m[1],{date:m[1],file:row.sha});
+  }
+  if(!days.has(baseline.at(-1).date))throw Error('Missing ledger');
+  return [...days.values()];
+}
+function merge(records){
+  const byDate=new Map(baseline.map(r=>[r.date,r]));
+  for(const row of records){
+    if(row&&checkedDate(row.date)&&fileId(row.file)&&row.date>baseline.at(-1).date){
+      byDate.set(row.date,{date:row.date,file:row.file});
+    }
+  }
+  return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+function periods(days){
+  const groups=new Map();
+  for(const item of days){
+    const key=item.date.slice(0,7);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(item);
+  }
+  return groups;
+}
+let months=new Map(),snapshot=false;
+function setIndex(days,preserve){
+  const prior=period.value,current=entries[active]?.date;
+  full=days;months=periods(full);
+  period.replaceChildren(new Option('最近 '+min(recentLimit,full.length)+' 条','recent'));
+  let group;
+  for(const key of [...months.keys()].reverse()){
+    const year=key.slice(0,4);
+    if(!group||group.label!==year+' 年'){
+      group=document.createElement('optgroup');group.label=year+' 年';period.appendChild(group);
+    }
+    group.appendChild(new Option(Number(key.slice(5))+' 月 · '+months.get(key).length+' 条',key));
+  }
+  period.value=preserve&&months.has(prior)?prior:'recent';
+  if(preserve&&current&&period.value==='recent'&&current<full.at(-min(full.length,recentLimit)).date){
+    period.value=current.slice(0,7);
+  }
+  if(preserve&&current&&entries.length&&period.value===prior&&
+    (months.get(period.value)||full.slice(-recentLimit)).map(r=>r.date).join()===entries.map(r=>r.date).join())return;
+  showPeriod(preserve?current:undefined);
+}
+function showPeriod(want){
+  stop();cancelAnimationFrame(frame);hot=-1;scrub=null;
+  entries=months.get(period.value)||full.slice(-recentLimit);last=entries.length-1;
+  const slot=get('.ap-slots'),labels=get('.ap-labels');
+  slot.replaceChildren();labels.replaceChildren();
+  scale.max=last;scale.disabled=last===0;
+  ticks=entries.map((r,i)=>{
+    const t=document.createElement('i');
+    if(i&&r.date.slice(0,7)!==entries[i-1].date.slice(0,7))t.className='ap-month';
+    slot.appendChild(t);return t;
+  });
+  const edge=i=>{const s=document.createElement('span');s.textContent=short(i);labels.appendChild(s);return s};
+  edge(0);
+  if(last>0){
+    const idx=entries.findIndex((d,i)=>i/last>.27&&i/last<.73&&d.date.endsWith('-01'));
+    if(last>=5){
+      const mark=idx<0?round(last/2):idx;
+      edge(mark).style.left='calc('+(100*mark/last)+'% + '+(8.5-17*mark/last)+'px)';
+    }else labels.appendChild(document.createElement('span')).hidden=true;
+    edge(last);
+  }
+  seeds=entries.map(e=>{
+    const src=e.file||e.day_hash;
+    return Array.from(toBytes((src+src).slice(0,64)),n=>n/255);
+  });
+  profiles=grow();
+  canvas.setAttribute('aria-label',entries.length+' 圈年轮，'+entries[0].date+' 至 '+entries[last].date+'。点击年轮或使用时间轴选择记录。');
+  parent.setAttribute('aria-label','年轮，'+full[0].date+' 至 '+full.at(-1).date);
+  let idx=entries.findIndex(e=>e.date===want);
+  if(idx<0)idx=period.value==='recent'&&entries[last].date===baseline.at(-1).date?floor(last*.7):last;
+  geometry=null;initial=true;choose(idx,false);compose();
+}
+async function readPublic(url){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+  try{
+    const request=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,cache:'no-cache'});
+    if(!request.ok)throw Error('Unavailable');
+    return await request.json();
+  }finally{clearTimeout(timer)}
+}
+function parseProof(raw,expected){
+  if(!raw||raw.date!==expected||![raw.prev,raw.day_root,raw.day_hash].every(h=>typeof h==='string'&&hex.test(h)))throw Error('Invalid proof');
+  const {date,prev,day_root,day_hash}=raw;
+  return {date,prev,day_root,day_hash};
+}
+async function readProof(item){
+  if(!checkedDate(item.date)||!fileId(item.file))throw Error('Invalid date');
+  const url='https://raw.githubusercontent.com/'+repo+'/main/proofs/'+item.date+'.json';
+  return parseProof(await readPublic(url),item.date);
+}
+const localKey='annulus-proof/public-dates-v1';
+function cacheRead(){try{const data=JSON.parse(localStorage.getItem(localKey));if(Array.isArray(data))return data}catch{}return []}
+function cacheWrite(rows){try{localStorage.setItem(localKey,JSON.stringify(rows.map(({date,file})=>({date,file}))))}catch{}}
+let loading=false;
+async function refresh(){
+  if(loading)return;
+  loading=true;retry.disabled=true;retry.textContent='读取中';
+  try{
+    const data=await readPublic('https://api.github.com/repos/'+repo+'/git/trees/main?recursive=1');
+    const rows=merge(extractIndex(data));
+    if(rows.at(-1).date<full.at(-1).date)throw Error('Out of date');
+    const was=full.map(r=>r.date).join(',');
+    if(was!==rows.map(r=>r.date).join(','))setIndex(rows,touched);
+    cacheWrite(rows.filter(r=>r.file));
+    snapshot=false;retry.hidden=true;
+  }catch{
+    snapshot=true;retry.hidden=!inspect.hidden;retry.textContent='离线存档';
+  }finally{retry.disabled=false;loading=false}
+}
+period.addEventListener('change',()=>{touched=true;showPeriod()});
+for(const action of ['pointerdown','keydown','input'])parent.addEventListener(action,e=>{
+  if(e.target!==retry)touched=true;
+},true);
+retry.addEventListener('click',refresh);
+setIndex(merge(cacheRead()),false);
+refresh();
+let previousOpen=Date.now();
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&Date.now()-previousOpen>3600000){previousOpen=Date.now();refresh()}
+});
+const sizer=new ResizeObserver(compose);sizer.observe(board);
+window.addEventListener('resize',compose);
+})();
+</script>
+</body></html>
